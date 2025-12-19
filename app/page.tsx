@@ -24,9 +24,49 @@ export default async function Home() {
   const acfData = homePageData.page?.homepageComponents;
   const posts = postsData.posts.nodes;
 
+  // --- NEW STEP: GENERATE FAQ SCHEMA ---
+  // We check if FAQ data exists, then map it to Google's standard format
+  let jsonLd = null;
+
+  if (acfData?.faqSection) {
+    const faq = acfData.faqSection;
+    
+    // Create a clean array of valid Q&A pairs
+    const questions = [
+      { q: faq.faq1Question, a: faq.faq1Answer },
+      { q: faq.faq2Question, a: faq.faq2Answer },
+      { q: faq.faq3Question, a: faq.faq3Answer },
+    ].filter(item => item.q && item.a); // Remove empty slots
+
+    // Build the Official Schema Object
+    if (questions.length > 0) {
+      jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        'mainEntity': questions.map(item => ({
+          '@type': 'Question',
+          'name': item.q,
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': item.a, // Google allows HTML in answers
+          },
+        })),
+      };
+    }
+  }
+
   return (
     <main className="min-h-screen bg-white">
       
+      {/* --- INJECT SCHEMA MARKUP --- */}
+      {/* This invisible script tells Google: "Hey, this page has FAQs!" */}
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      )}
+
       {/* 1. HERO SECTION */}
       {acfData?.heroSection && (
         <Hero data={acfData.heroSection} />
@@ -37,7 +77,7 @@ export default async function Home() {
         <FAQ data={acfData.faqSection} />
       )}
 
-      {/* 3. LATEST POSTS (Your Blog Grid) */}
+      {/* 3. LATEST POSTS */}
       <div className="bg-white py-20 border-t">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold mb-10 text-gray-900 text-center">
