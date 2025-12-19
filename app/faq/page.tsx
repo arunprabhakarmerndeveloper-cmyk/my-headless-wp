@@ -31,7 +31,7 @@ export default async function ServicesPage() {
       <h1 className="text-4xl font-bold mb-8">{data.page.title}</h1>
       <div 
         className="prose lg:prose-xl prose-blue max-w-none"
-        dangerouslySetInnerHTML={{ __html: data.page.content }} 
+        dangerouslySetInnerHTML={{ __html: data.page.content || '' }}
       />
     </main>
   );
